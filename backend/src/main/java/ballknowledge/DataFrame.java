@@ -74,5 +74,23 @@ public class DataFrame {
         }
         rows.add(row);
     }
+
+    /**
+     * Returns the total number of eligible picks in a draft.
+     * @return the total number of eligible picks in a draft
+     */
+    public int countValidPlayers(){
+        int count = 0;
+        if(columns.contains("ID")) {
+            int idIndex = columns.indexOf("ID");
+            for (List<Object> row : rows) {
+                int compare = (int) row.get(idIndex);
+                if (-1 != compare) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
 }
 
