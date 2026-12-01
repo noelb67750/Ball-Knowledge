@@ -81,7 +81,6 @@ function App() {
           {/* Allows you to change the number of teams, (minimium 2) */}
 
           <button onClick={() => setTeams(teams + 1)}>Add Team</button>
-
           <button disabled={teams <= 2} onClick={() => setTeams(teams - 1)}>
             Remove Team
           </button>

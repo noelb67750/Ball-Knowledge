@@ -49,5 +49,13 @@ public class App {
             }
             ctx.status(201).json(Map.of("draftCode", uniqueCode));
        });
-    }
+            app.get("/api/drafts/{code}", ctx -> {
+            String code = ctx.pathParam("code").toUpperCase();
+            Draft draft = drafts.get(code);
+            if (draft == null) {
+                ctx.status(404).json(Map.of("error", "No draft found with code " + code));
+                return;
+            }
+            ctx.json(draft.toState());
+        });    }
 }

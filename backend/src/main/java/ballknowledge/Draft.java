@@ -17,6 +17,7 @@ public class Draft {
     private ArrayList<Team> teams = new ArrayList<>();
     private final String draftCode;  // unique identifier to find the draft in the database
     private DraftStatus status;
+    private SnakeDraftOrder order;
     /**
      * Create a default draft with 10 rounds, three teams, and a starting budget of 500 million dollars
      */
@@ -80,6 +81,7 @@ public class Draft {
 
         createTeams();
         createDraftTable();
+        order = new SnakeDraftOrder(teams, numOfRounds);
     }
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
     /**          
@@ -137,4 +139,33 @@ public class Draft {
     {
         return draftCode;
     }
-}
+
+    /**
+     * builds a copy of draft
+     * @return the state current state of draft
+     * 
+     */
+
+    public DraftState toState() {
+        ArrayList<DraftState.Teaminfo> teamInfo = new ArrayList<>();
+        for (Team team : teams)
+        {
+        teamInfo.add(new DraftState.Teaminfo(team.getName(), team.getBudget(), team.getPlayers(), team.getTeamOVR()));
+        }
+        Team onTheClock = order.getCurrentTeam();
+        return new DraftState(
+            draftCode,
+            status.name(),
+            numOfTeams,
+            numOfRounds,
+            startingSalary,
+            order.getOverallPick(),
+            order.getCurrentRound(),
+            order.getTotalPicks(),
+            onTheClock == null ? null : onTheClock.getName(),
+            order.isDraftComplete(),
+            teamInfo
+        );
+
+        }
+    }
