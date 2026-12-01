@@ -1,6 +1,8 @@
-import { useState } from "react";
 
-//Constant list of players with their positions and prices for the draft screen, dummy data for now to test functionality.
+import { useState, useEffect } from "react";
+const API = import.meta.env.VITE_API_URL;
+
+//constant list of players with their positions and prices for the draft screen, dummy data for now to test functionality.
 const players = [
   { id: 1, name: "LeBron James", position: "SF", price: 10 },
   { id: 2, name: "Stephen Curry", position: "PG", price: 8 },
@@ -9,22 +11,28 @@ const players = [
 ];
 
 function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
-  // State to keep track of drafted players using an array
+  // state to keep track of drafted players using an array
   const [draftedPlayers, setDraftedPlayers] = useState([]);
 
-  // State to keep track of the player ID entered by the user
+  // state to track the remaining time in seconds
+  const [timeLeft, setTimeLeft] = useState(120);
+
+  // state to determine whether the timer is running
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  // state to keep track of the player id entered by the user
   const [playerId, setPlayerId] = useState("");
 
-  // State to display error messages
+  // state to display error messages
   const [error, setError] = useState("");
 
-  // Calculate the current pick and round
+  // calculate the current pick and round
   const currentPick = draftedPlayers.length;
   const currentRound = Math.floor(currentPick / teams) + 1;
   const totalPicks = teams * rounds;
   const draftComplete = currentPick >= totalPicks;
 
-  // Calculate the current team using snake draft order
+  // calculate the current team using snake draft order
   const pickInRound = currentPick % teams;
   const currentTeam = draftComplete
     ? null
@@ -32,39 +40,111 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
     ? pickInRound + 1
     : teams - pickInRound;
 
+  // stores a local copy of the current draft state retrieved from the java backend.
+  // initially null until the api returns the draft information.
+  const [draftState, setDraftState] = useState(null);
+
+  // retrieve the current draft state from the backend
+  useEffect(() => {
+    async function fetchDraftState() {
+      try {
+        const response = await fetch(`${API}/api/drafts/${draftCode}`);
+
+        if (!response.ok) {
+          throw new Error("Unable to retrieve draft state.");
+        }
+
+        const data = await response.json();
+
+        setDraftState(data);
+        console.log("Backend draft state:", data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    fetchDraftState();
+  }, [draftCode]);
+
+  // countdown timer that decreases by one second while running
+  useEffect(() => {
+    if (!timerRunning || timeLeft <= 0) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setTimeLeft((previousTime) => previousTime - 1);
+    }, 1000);
+
+    // clean up the timeout when the effect runs again
+    return () => clearTimeout(timer);
+  }, [timerRunning, timeLeft]);
+
+  // convert the remaining seconds into minutes and seconds
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  // format the timer with two digits for minutes and seconds
+  const formattedTime =
+    String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+
+  // start or resume the countdown
+  function startTimer() {
+    if (timeLeft > 0) {
+      setTimerRunning(true);
+    }
+  }
+
+  // pause the countdown
+  function stopTimer() {
+    setTimerRunning(false);
+  }
+
+  // reset the countdown and keep it paused
+  function resetTimer() {
+    setTimeLeft(120);
+    setTimerRunning(false);
+  }
+
+  // reset the countdown and immediately start it
+  function restartTimer() {
+    setTimeLeft(120);
+    setTimerRunning(true);
+  }
+
   //function to select a player and add them to the drafted players array using a spread operator
-  // Function to select a player based on their ID
+  // function to select a player based on their id
   function selectPlayer(event) {
     event.preventDefault();
     setError("");
 
-    // Prevent additional picks after the draft is complete
+    // prevent additional picks after the draft is complete
     if (draftComplete) {
       return;
     }
 
-    // Find the player with the entered ID
+    // find the player with the entered id
     const player = players.find((player) => player.id === Number(playerId));
 
-    // Check if the player exists
+    // check if the player exists
     if (!player) {
       setError("Invalid player ID.");
       return;
     }
 
-    // Check if the player has already been drafted
+    // check if the player has already been drafted
     if (draftedPlayers.some((p) => p.id === player.id)) {
       setError("This player has already been drafted.");
       return;
     }
 
-    // Check if the current team can afford the player
+    // check if the current team can afford the player
     if (player.price > remainingBudget) {
       setError("Not enough remaining budget.");
       return;
     }
 
-    // Add the player to the drafted players array
+    // add the player to the drafted players array
     setDraftedPlayers([
       ...draftedPlayers,
       {
@@ -74,11 +154,14 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
       },
     ]);
 
-    // Clear the input after a successful pick
+    // clear the input after a successful pick
     setPlayerId("");
+
+    // resets timer for the next team's pick
+    setTimeLeft(120);
   }
 
-  // Calculate the remaining budget for any team
+  // calculate the remaining budget for any team
   function getRemainingBudget(team) {
     const totalSpent = draftedPlayers
       .filter((player) => player.team === team)
@@ -87,26 +170,28 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
     return budget - totalSpent;
   }
 
-  // Calculate the remaining budget for the current team
+  // calculate the remaining budget for the current team
   const remainingBudget = getRemainingBudget(currentTeam);
 
-  // Create arrays for the team columns and round rows
+  // create arrays for the team columns and round rows
   const teamNumbers = Array.from({ length: teams }, (_, index) => index + 1);
 
   const roundNumbers = Array.from({ length: rounds }, (_, index) => index + 1);
 
   return (
-    // Draft Screen: displays the draft room
+    // draft screen: displays the draft room
     <div className="draft-room">
-
-      {/* Draft information */}
+      {/* display backend draft information when available.
+      optional chaining (?.) prevents errors when draftstate is null.
+      nullish coalescing (??) falls back to the original props
+      if the backend data is not available yet. */}
       <header className="draft-header">
         <h1>Draft Room</h1>
         <p>Welcome to the draft!</p>
-        <p>Draft code: {draftCode}</p>
-        <p>Teams: {teams}</p>
-        <p>Rounds: {rounds}</p>
-        <p>Starting Budget: ${budget}</p>
+        <p>Draft code: {draftState?.draftCode ?? draftCode}</p>
+        <p>Teams: {draftState?.numOfTeams ?? teams}</p>
+        <p>Rounds: {draftState?.numOfRounds ?? rounds}</p>
+        <p>Starting Budget: ${draftState?.startingBudget ?? budget}</p>
 
         <p>
           Round: {Math.min(currentRound, rounds)} / {rounds}
@@ -114,22 +199,36 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
         <p>
           Completed Picks: {currentPick} / {totalPicks}
         </p>
+        {/* pick timer and countdown controls */}
+        <div className="pick-timer">
+          <p>Pick Timer</p>
+
+          <h2 className="timer-display">{formattedTime}</h2>
+
+          <div className="timer-controls">
+            <button onClick={startTimer}>Start</button>
+            <button onClick={stopTimer}>Stop</button>
+            <button onClick={resetTimer}>Reset</button>
+            <button onClick={restartTimer}>Restart</button>
+          </div>
+
+          {timeLeft === 0 && <p>Time expired!</p>}
+        </div>
       </header>
 
-      {/* Container for the draft board and sidebar */}
+      {/* container for the draft board and sidebar */}
       <div className="draft-layout">
-
-        {/* Main content */}
+        {/* main content */}
         <main className="draft-main">
           <h2>Draft Board</h2>
 
-          {/* Display the draft board with rounds and teams */}
+          {/* display the draft board with rounds and teams */}
           <table className="draft-board">
             <thead>
               <tr>
                 <th>Round</th>
 
-                {/* Create a column for each team */}
+                {/* create a column for each team */}
                 {teamNumbers.map((team) => (
                   <th key={team}>Team {team}</th>
                 ))}
@@ -137,30 +236,27 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
             </thead>
 
             <tbody>
-              {/* Create a row for each round */}
+              {/* create a row for each round */}
               {roundNumbers.map((round) => (
                 <tr key={round}>
                   <th>
                     {round} {round % 2 === 1 ? "→" : "←"}
                   </th>
 
-                  {/* Create a draft cell for each team */}
+                  {/* create a draft cell for each team */}
                   {teamNumbers.map((team) => {
                     const player = draftedPlayers.find(
                       (p) => p.team === team && p.round === round
                     );
 
-                    // Check if this cell represents the current pick
+                    // check if this cell represents the current pick
                     const isActive =
                       !draftComplete &&
                       team === currentTeam &&
                       round === currentRound;
 
                     return (
-                      <td
-                        key={team}
-                        className={isActive ? "active-pick" : ""}
-                      >
+                      <td key={team} className={isActive ? "active-pick" : ""}>
                         {player ? (
                           <>
                             <strong>{player.name}</strong>
@@ -182,10 +278,9 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
           </table>
         </main>
 
-        {/* Sidebar containing draft controls and information */}
+        {/* sidebar containing draft controls and information */}
         <aside className="draft-sidebar">
-
-          {/* Player selection panel */}
+          {/* player selection panel */}
           <section className="pick-panel">
             {draftComplete ? (
               <h2>Draft Complete!</h2>
@@ -198,7 +293,7 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
 
             <h2>Make Your Pick</h2>
 
-            {/* Form to draft a player using their ID */}
+            {/* form to draft a player using their id */}
             <form onSubmit={selectPlayer}>
               <label htmlFor="playerId">Player ID: </label>
 
@@ -208,9 +303,7 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
                 min="1"
                 step="1"
                 value={playerId}
-                onChange={(event) =>
-                  setPlayerId(event.target.value)
-                }
+                onChange={(event) => setPlayerId(event.target.value)}
                 placeholder="Enter player ID"
                 disabled={draftComplete}
                 required
@@ -221,11 +314,11 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
               </button>
             </form>
 
-            {/* Display an error message if the pick is invalid */}
+            {/* display an error message if the pick is invalid */}
             {error && <p role="alert">{error}</p>}
           </section>
 
-          {/* Display the remaining budget for every team */}
+          {/* display the remaining budget for every team */}
           <section className="budget-panel">
             <h2>Team Budgets</h2>
 
@@ -240,7 +333,7 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
             ))}
           </section>
 
-          {/* Display the IDs of players who have already been drafted */}
+          {/* display the ids of players who have already been drafted */}
           <section className="taken-players">
             <h2>Taken Player IDs</h2>
 
@@ -256,11 +349,10 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
 
             <p>{draftedPlayers.length} players drafted</p>
           </section>
-
         </aside>
       </div>
 
-      {/* Button that allows you to go back to the settings screen once clicked */}
+      {/* button that allows you to go back to the settings screen once clicked */}
       <button onClick={onBack}>Back to Settings</button>
     </div>
   );
