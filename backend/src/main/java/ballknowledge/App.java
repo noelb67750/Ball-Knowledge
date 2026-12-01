@@ -6,6 +6,8 @@ import io.javalin.Javalin;
 
 
 import java.util.Map;
+import java.util.List;
+import java.io.File;
 import java.util.concurrent.ConcurrentHashMap;
 /**
  * 
@@ -15,10 +17,13 @@ public class App {
     public static final int PORT = 7070;
     public static final String FRONTEND_ORIGIN = "http://localhost:5173";
     public static final int ROUNDS = 10;
+    public static final String ROSTER_FILE = "data/players.csv";
     // concurent hashmap to store multiple drafts
     private static final Map<String, Draft> drafts = new ConcurrentHashMap<>();
     public static void main(String[] args)
         {
+        
+        loadRoster();
         // Create the server and allow the React frontend to read its responses (CORS)
         Javalin app = Javalin.create(config -> {
             config.bundledPlugins.enableCors(cors -> {
@@ -57,5 +62,28 @@ public class App {
                 return;
             }
             ctx.json(draft.toState());
-        });    }
+        });    
+        // return every player in roster
+        app.get("/api/players", ctx -> {
+            DataFrame roster = Importer.getAvailableRoster();
+            if (roster == null) {
+                ctx.status(500).json(Map.of("error", "Roster not loaded"));
+                return;
+            }
+            ctx.json(PlayerInfo.fromRoster(roster));
+        });
+    }
+        private static void loadRoster()
+        {
+            File file = new File(ROSTER_FILE);
+            if(!file.exists())
+            {
+                System.out.println("Roster file not found: " + ROSTER_FILE);
+                return;
+            }
+            DataFrame roster = Importer.readDataFrameFromCSV(file);
+            //set avilable so the draft can use it to create the draft state
+            Importer.setAvailableRoster(roster);   
+            System.out.println("Loaded " + roster.getRows().size() + " players from " + ROSTER_FILE);
+        }
 }

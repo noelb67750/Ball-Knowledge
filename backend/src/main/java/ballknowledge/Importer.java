@@ -190,7 +190,8 @@ public class Importer {
      * @param file the file to be turned into a data frame in java
      * @return the data frame
      */
-    private static DataFrame readDataFrameFromCSV(File file) {
+    // changed to public so this can be called from app 
+    public static DataFrame readDataFrameFromCSV(File file) {
         DataFrame df = new DataFrame();
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) { //Opens the file so Java can read it
             String line;
