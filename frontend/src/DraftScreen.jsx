@@ -1,13 +1,6 @@
 import { useState, useEffect } from "react";
 const API = import.meta.env.VITE_API_URL;
 
-//constant list of players with their positions and prices for the draft screen, dummy data for now to test functionality.
-const players = [
-  { id: 1, name: "LeBron James", position: "SF", price: 10 },
-  { id: 2, name: "Stephen Curry", position: "PG", price: 8 },
-  { id: 3, name: "Kevin Durant", position: "PF", price: 6 },
-  { id: 4, name: "Kobe Bryant", position: "SG", price: 5 },
-];
 
 function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
   // state to keep track of drafted players using an array
@@ -25,6 +18,26 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
   // state to display error messages
   const [error, setError] = useState("");
 
+  // players loaded from the backemd (GET /api/players)
+const [players, setPlayers] = useState([]);
+
+ useEffect(() => {
+    fetch(`${API}/api/players`)
+      .then((response) => response.json())
+      .then((data) =>
+        setPlayers(
+          data.map((p) => ({
+            id: p.id,
+            name: p.name,
+            position: p.pos,
+            price: p.salary,
+            ovr: p.ovr,
+          }))
+        )
+      )
+      .catch(() => setError("Could not load players from the server."));
+  }, []);
+  
   // calculate the current pick and round
   const currentPick = draftedPlayers.length;
   const currentRound = Math.floor(currentPick / teams) + 1;

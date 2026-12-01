@@ -8,7 +8,7 @@ const ROUNDS = 10;
 
 function App() {
   const [teams, setTeams] = useState(3);
-  const [budget, setBudget] = useState(200);
+  const [budget, setBudget] = useState(500000000);
   // use state returns a curr value and setter func
   const [draftStarted, setDraftStarted] = useState(false);
   const [draftCode, setDraftCode] = useState(null);
