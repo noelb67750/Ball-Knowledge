@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import DraftScreen from './DraftScreen'; //importing the draft screen component so that it can switch screens when the draft starts
+import DraftScreen from "./DraftScreen"; //importing the draft screen component so that it can switch screens when the draft starts
 
 //reads the server adress in env
 const API = import.meta.env.VITE_API_URL;
 const ROUNDS = 10;
 
-
 function App() {
   const [teams, setTeams] = useState(3);
   const [budget, setBudget] = useState(200);
-  // use state returns a curr value and setter func 
+  // use state returns a curr value and setter func
   const [draftStarted, setDraftStarted] = useState(false);
   const [draftCode, setDraftCode] = useState(null);
   const [error, setError] = useState(null);
-  const [starting, setStarting] = useState(false);  
+  const [starting, setStarting] = useState(false);
 
   const [serverOK, setServerOK] = useState(null);
 
@@ -47,13 +46,13 @@ function App() {
   useEffect(() => {
     fetch(`${API}/api/health`)
       .then((res) => res.json())
-      .then(( data) => setServerOK(data.ok === true))
+      .then((data) => setServerOK(data.ok === true))
       .catch(() => setServerOK(false));
   }, []);
 
   return (
     <>
-    {/* Draft screen component stored to be displayed when the draft is started */}
+      {/* draft screen component stored to be displayed when the draft is started */}
 
       {draftStarted ? (
         <DraftScreen
@@ -62,49 +61,102 @@ function App() {
           budget={budget}
           draftCode={draftCode}
           onBack={() => {
-             setDraftStarted(false); 
+            setDraftStarted(false);
             setDraftCode(null);
           }}
         />
       ) : (
-
-        // Settings Screen
+        // settings screen
         <>
-        <div>
-          <h1>Ball Knowledge</h1>
-          <p>Draft your favorite players!</p>
-          {/* check for backend connection */}
-          <p>Server: {serverOK == null ? "Checking..." : serverOK ? "Online" : "Offline"}</p>
-          <h2>Draft Settings</h2>
-          <p>Number of Teams: {teams}</p>
+          <main className="setup-screen">
+            {/* introduction and application description */}
+            <section className="setup-intro">
+              <span className="section-label">01 / DRAFT SETUP</span>
 
-          {/* Allows you to change the number of teams, (minimium 2) */}
+              <h1>Know the game. Build your team.</h1>
 
-          <button onClick={() => setTeams(teams + 1)}>Add Team</button>
-          <button disabled={teams <= 2} onClick={() => setTeams(teams - 1)}>
-            Remove Team
-          </button>
+              <p>
+                Draft with player IDs. Find out who you picked once you lock it
+                in.
+              </p>
 
-          <h2>Number of Rounds: {ROUNDS}</h2>
+              {/* check for backend connection */}
+              <p className={`server-status ${serverOK ? "server-online" : ""}`}>
+                {serverOK == null
+                  ? "Connecting..."
+                  : serverOK
+                  ? "● Server Online"
+                  : "● Server Offline"}
+              </p>
+            </section>
 
-          <h2>Starting Budget: ${budget.toFixed(2)}</h2>
+            {/* draft configuration panel */}
+            <section className="settings-panel">
+              <h2>Set the rules.</h2>
 
-          {/* type in starting budget P.S backend rejects 0 */}
-          <input
-            type="number"
-            min="1"
-            value={budget}
-            onChange={(event) => setBudget(Number(event.target.value))}
-          />
-          {/* tells backend to create draft, only if settings valid */}
-        </div>
-        <button onClick={startDraft} disabled={starting}>
-          {starting ? "Starting..." : "Start Draft"}
-        </button>
-        <div>
-          {/* error message if settings are invalid */}
-          {error && <p style={{ color: "red" }}>{error}</p>}
-        </div>
+              {/* allows the user to change the number of teams */}
+              <div className="setting-group">
+                <span className="setting-label">Number of Teams</span>
+
+                <div className="team-controls">
+                  <button
+                    disabled={teams <= 2}
+                    onClick={() => setTeams(teams - 1)}
+                    aria-label="Remove team"
+                  >
+                    −
+                  </button>
+
+                  <span className="team-count">
+                    {String(teams).padStart(2, "0")}
+                  </span>
+
+                  <button
+                    onClick={() => setTeams(teams + 1)}
+                    aria-label="Add team"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* type in starting budget, backend rejects 0 */}
+              <div className="setting-group">
+                <label className="setting-label" htmlFor="budget">
+                  Starting Budget
+                </label>
+
+                <h2>${budget.toFixed(2)}</h2>
+
+                <input
+                  id="budget"
+                  type="number"
+                  min="1"
+                  value={budget}
+                  onChange={(event) => setBudget(Number(event.target.value))}
+                />
+              </div>
+
+              {/* display the fixed number of rounds */}
+              <div className="setting-group">
+                <span className="setting-label">Number of Rounds</span>
+                <h2>{ROUNDS} Rounds</h2>
+                <p>Snake draft order</p>
+              </div>
+
+              {/* tells backend to create draft, only if settings valid */}
+              <button
+                className="primary-button"
+                onClick={startDraft}
+                disabled={starting}
+              >
+                {starting ? "Starting..." : "Start Draft →"}
+              </button>
+
+              {/* error message if settings are invalid */}
+              {error && <p role="alert">{error}</p>}
+            </section>
+          </main>
         </>
       )}
     </>

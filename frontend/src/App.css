@@ -1,15 +1,244 @@
-/* Main draft room container */
+
+/* shared brand header */
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  border-radius: 4px;
+}
+
+.brand-name {
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.server-status {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.server-online {
+  color: var(--accent);
+}
+
+/* primary action buttons */
+.primary-button,
+.pick-panel button[type="submit"] {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.primary-button:hover:not(:disabled),
+.pick-panel button[type="submit"]:hover:not(:disabled) {
+  background: #C5E66A;
+  border-color: #C5E66A;
+}
+
+/* settings screen layout */
+.setup-screen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+  max-width: 1200px;
+  min-height: 80vh;
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+/* introduction on the settings screen */
+.setup-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setup-intro h1 {
+  font-size: clamp(40px, 5vw, 72px);
+  letter-spacing: -3px;
+}
+
+.setup-intro p {
+  color: var(--muted);
+  max-width: 420px;
+}
+
+.section-label {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* settings panel */
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 32px;
+}
+
+/* individual settings sections */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* team selection controls */
+.team-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.team-controls button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.team-count {
+  font-family: var(--mono);
+  font-size: 36px;
+  color: var(--accent);
+}
+
+.settings-panel input,
+.settings-panel .primary-button {
+  width: 100%;
+}
+
+/* main draft room container */
 .draft-room {
-  padding: 24px;
+  padding: 32px;
   text-align: left;
 }
 
-/* Draft information at the top of the screen */
+/* draft information at the top of the screen */
+/* position draft information and timer side by side */
 .draft-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  padding-bottom: 24px;
   margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
 }
 
-/* Position the draft board and sidebar next to each other */
+/* draft overview and statistics */
+.draft-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.draft-overview p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.draft-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.draft-stats h2 {
+  font-family: var(--mono);
+  margin-top: 4px;
+}
+
+/* draft completion progress bar */
+.draft-progress {
+  width: 100%;
+  max-width: 480px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.draft-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+/* compact pick timer */
+.pick-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pick-timer p {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.timer-display {
+  font-family: var(--mono);
+  font-size: 42px;
+  color: var(--accent);
+}
+
+.timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.timer-controls button {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+/* stack the header on smaller screens */
+@media (max-width: 800px) {
+  .draft-header {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* position the draft board and sidebar next to each other */
 .draft-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -17,63 +246,224 @@
   align-items: start;
 }
 
-/* Allow the draft board to scroll with larger team counts */
+/* allow the draft board to scroll with larger team counts */
 .draft-main {
   min-width: 0;
   overflow-x: auto;
 }
 
-/* Stack the sidebar sections vertically */
+.draft-main h2 {
+  margin-bottom: 16px;
+}
+
+/* stack the sidebar sections vertically */
 .draft-sidebar {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Draft board cells */
+/* draft board cells */
 .draft-board {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 4px;
 }
 
 .draft-board th,
 .draft-board td {
-  border: 1px solid var(--border);
-  padding: 12px;
+  padding: 16px 12px;
   text-align: center;
-  min-width: 80px;
+  min-width: 100px;
+  border-radius: 4px;
 }
 
-/* Highlight the current pick */
+.draft-board th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.draft-board td {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  height: 76px;
+  font-size: 14px;
+}
+
+.draft-board td p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* highlight the current pick */
 .draft-board .active-pick {
-  background: #D9FA76;
-  color: #141414;
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
 }
 
-/* Sidebar containers */
+/* sidebar containers */
 .pick-panel,
 .budget-panel,
 .taken-players {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  padding: 16px;
+  padding: 20px;
   border-radius: 8px;
 }
 
-/* Highlight the current team */
-.active-team {
-  color: #D9FA76;
+.draft-sidebar h2 {
+  font-size: 18px;
 }
 
-/* Arrange taken IDs horizontally */
+.draft-sidebar p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* player selection form */
+.pick-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pick-panel label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pick-panel input {
+  width: 100%;
+}
+
+.pick-panel [role="alert"] {
+  color: var(--error);
+}
+
+/* separate each team's budget */
+.budget-panel > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.budget-panel > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* highlight the current team */
+.active-team h3 {
+  color: var(--accent);
+}
+
+/* arrange taken ids horizontally */
 .taken-ids {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Stack the layout on smaller screens */
+.taken-ids span {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* back to settings button */
+.draft-room > button {
+  margin-top: 24px;
+}
+
+/* stack the layout on smaller screens */
 @media (max-width: 800px) {
-  .draft-layout {
+  .draft-layout,
+  .setup-screen {
     grid-template-columns: 1fr;
   }
+
+  .setup-screen {
+    gap: 32px;
+    padding: 24px;
+  }
+
+  .draft-room {
+    padding: 16px;
+  }
+
+  .brand-header {
+    padding: 16px;
+  }
+
+  .settings-panel {
+    padding: 24px;
+  }
+} 
+
+  /* reduce the width of the round column */
+/* compact draft board spacing */
+.draft-board {
+  border-spacing: 4px;
+  table-layout: fixed;
 }
+
+/* reduce the width of the round column */
+.draft-board th:first-child {
+  width: 64px;
+  min-width: 64px;
+}
+
+/* reduce the height of the team headers */
+.draft-board th {
+  padding: 8px;
+}
+
+/* create shorter rectangular draft cells */
+.draft-board td {
+  height: 42px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* reduce spacing between player details */
+.draft-board td p {
+  font-size: 11px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+/* maintain readable player names */
+.draft-board td strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* maintain horizontal scrolling for larger drafts */
+.draft-board {
+  min-width: 480px;
+}
+
+/* align server status underneath the description */
+.setup-intro .server-status {
+  margin-left: 0;
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* highlight the server status when connected */
+.setup-intro .server-status.server-online {
+  color: var(--accent);
+}
+

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 const API = import.meta.env.VITE_API_URL;
 
@@ -186,19 +185,48 @@ function DraftScreen({ teams, rounds, budget, draftCode, onBack }) {
       nullish coalescing (??) falls back to the original props
       if the backend data is not available yet. */}
       <header className="draft-header">
-        <h1>Draft Room</h1>
-        <p>Welcome to the draft!</p>
-        <p>Draft code: {draftState?.draftCode ?? draftCode}</p>
-        <p>Teams: {draftState?.numOfTeams ?? teams}</p>
-        <p>Rounds: {draftState?.numOfRounds ?? rounds}</p>
-        <p>Starting Budget: ${draftState?.startingBudget ?? budget}</p>
+        <div className="draft-overview">
+          <span className="section-label">
+            DRAFT / {draftState?.draftCode ?? draftCode}
+          </span>
 
-        <p>
-          Round: {Math.min(currentRound, rounds)} / {rounds}
-        </p>
-        <p>
-          Completed Picks: {currentPick} / {totalPicks}
-        </p>
+          <h1>Draft Room</h1>
+
+          <p>
+            {draftState?.numOfTeams ?? teams} teams ·{" "}
+            {draftState?.numOfRounds ?? rounds} rounds · Snake Draft
+          </p>
+
+          {/* display the current draft statistics */}
+          <div className="draft-stats">
+            <div>
+              <span className="setting-label">Round</span>
+              <h2>
+                {Math.min(currentRound, rounds)}/{rounds}
+              </h2>
+            </div>
+
+            <div>
+              <span className="setting-label">Picks</span>
+              <h2>
+                {currentPick}/{totalPicks}
+              </h2>
+            </div>
+
+            <div>
+              <span className="setting-label">Starting Budget</span>
+              <h2>${draftState?.startingBudget ?? budget}</h2>
+            </div>
+          </div>
+
+          {/* display draft completion progress */}
+          <div className="draft-progress">
+            <div
+              className="draft-progress-fill"
+              style={{ width: `${(currentPick / totalPicks) * 100}%` }}
+            />
+          </div>
+        </div>
         {/* pick timer and countdown controls */}
         <div className="pick-timer">
           <p>Pick Timer</p>
