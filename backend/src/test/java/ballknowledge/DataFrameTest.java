@@ -120,4 +120,21 @@ class DataFrameTest {
 
         assertThrows(IllegalArgumentException.class, () -> df.setRow(badRow, 0));
     }
+
+    @Test
+    void countValidPlayers(){
+        DataFrame df = new DataFrame();
+        df.addColumn("ID");
+        df.addColumn("Name");
+        List<Object> newRow = new ArrayList<>();
+        newRow.add(7863);
+        newRow.add("LeBron");
+        df.addRow(newRow);
+        newRow = new ArrayList<>();
+        newRow.add(-1);
+        newRow.add("Curry");
+        df.addRow(newRow);
+
+        assertEquals(1, df.countValidPlayers());
+    }
 }
